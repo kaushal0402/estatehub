@@ -57,7 +57,7 @@ router.post('/:propertyId', protect, async (req, res) => {
 
     res.status(201).json({ message: 'Property added to favorites', favorite });
   } catch (error) {
-    console.error('Error adding to favorites:', error);
+    console.error('Error adding to favorites:', error.name);
     if (error.code === 11000) {
       return res.status(409).json({ message: 'Property is already in favorites' });
     }
@@ -103,7 +103,7 @@ router.get('/', protect, async (req, res) => {
 
     res.json(validFavorites);
   } catch (error) {
-    console.error('Error fetching favorites:', error);
+    console.error('Error fetching favorites:', error.name);
     res.status(500).json({ message: 'Server error retrieving favorites' });
   }
 });
@@ -130,7 +130,7 @@ router.delete('/:propertyId', protect, async (req, res) => {
 
     res.json({ message: 'Property removed from favorites' });
   } catch (error) {
-    console.error('Error removing favorite:', error);
+    console.error('Error removing favorite:', error.name);
     if (error.name === 'CastError') {
       return res.status(400).json({ message: 'Invalid property ID' });
     }

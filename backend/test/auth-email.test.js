@@ -5,14 +5,14 @@ const express = require('express');
 const auth = require('../routes/auth');
 const User = require('../models/User');
 
-test('the user model rejects malformed emails and accepts plus addresses', () => {
+test('the user model rejects malformed emails and accepts plus addresses', async () => {
   const user = new User({ name: 'Test', phone: '9876543210', password: 'test-only' });
   for (const email of ['a..b@example.com', 'user@mail', 'user@-example.com', 'user@example..com']) {
     user.email = email;
-    assert.ok(user.validateSync()?.errors.email, email);
+    await assert.rejects(user.validate(), error => Boolean(error.errors?.email), email);
   }
   user.email = 'First.Last+Tag@example.co.in';
-  assert.equal(user.validateSync(), undefined);
+  await user.validate();
   assert.equal(user.email, 'first.last+tag@example.co.in');
 });
 

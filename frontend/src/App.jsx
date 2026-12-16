@@ -34,7 +34,7 @@ const Provider = isDemo ? DemoAuthProvider : AuthProvider;
 function App() {
   return (
     <Provider>
-      <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <Router>
         <Navbar />
         <main className="flex-grow-1">
           <Routes>

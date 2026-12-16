@@ -77,6 +77,9 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const saveSession = ({ token: receivedToken, user: receivedUser }) => {
+    if (!receivedUser?._id || typeof receivedToken !== 'string' || !receivedToken) {
+      throw new Error('Incomplete sign-in response');
+    }
     localStorage.setItem('token', receivedToken);
     localStorage.setItem('user', JSON.stringify(receivedUser));
     setToken(receivedToken);

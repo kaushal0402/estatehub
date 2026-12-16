@@ -1,0 +1,54 @@
+name: Verify full-stack build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mongodb:
+        image: mongo:8.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1}).ok'"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - name: Test the API on the runner's temporary MongoDB
+        working-directory: backend
+        run: |
+          npm ci --omit=dev
+          npm test
+          npm run test:integration
+      - name: Test and build the API-backed frontend
+        working-directory: frontend
+        env:
+          # This build is discarded. Vercel supplies its own public URL.
+          VITE_API_URL: https://api.example.invalid/api
+        run: |
+          npm ci --include=dev
+          npm test
+          npm run build
+          grep -qF "$VITE_API_URL" dist/assets/*.js
+          if grep -qE 'room-100102|demo1@property.com|localhost:5000' dist/assets/*.js; then
+            echo "Unexpected demo or local settings in the production bundle"
+            exit 1
+          fi

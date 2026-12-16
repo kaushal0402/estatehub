@@ -127,26 +127,27 @@ const Login = () => {
               </button>
             </form>
 
-            {/* Quick Test Demo Credentials */}
-            <div className="mt-4 pt-3 border-top">
-              <p className="text-muted small fw-semibold mb-2 text-center">Quick Demo Login Accounts:</p>
-              <div className="d-flex flex-wrap gap-2 justify-content-center">
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-primary"
-                  onClick={() => quickFill('demo1@property.com', 'demo123')}
-                >
-                  Demo User 1
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-success"
-                  onClick={() => quickFill('demo2@property.com', 'demo456')}
-                >
-                  Demo User 2
-                </button>
+            {import.meta.env.DEV && (
+              <div className="mt-4 pt-3 border-top">
+                <p className="text-muted small fw-semibold mb-2 text-center">Quick Demo Login Accounts:</p>
+                <div className="d-flex flex-wrap gap-2 justify-content-center">
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-primary"
+                    onClick={() => quickFill('demo1@property.com', 'demo123')}
+                  >
+                    Demo User 1
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-success"
+                    onClick={() => quickFill('demo2@property.com', 'demo456')}
+                  >
+                    Demo User 2
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="text-center mt-4">
               <span className="text-muted small">Don't have an account? </span>

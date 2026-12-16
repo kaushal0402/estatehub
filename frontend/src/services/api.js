@@ -1,10 +1,9 @@
 import axios from 'axios';
-import demoApi from './demoApi';
 
 export const isDemo = import.meta.env.MODE === 'pages';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: import.meta.env.VITE_API_URL,
   headers: {
     'Content-Type': 'application/json'
   }
@@ -41,4 +40,7 @@ api.interceptors.response.use(
   }
 );
 
-export default isDemo ? demoApi : api;
+// Vite removes this lazy import entirely from the API-backed build.
+export default isDemo
+  ? { get: async (...args) => (await import('./demoApi')).default.get(...args) }
+  : api;

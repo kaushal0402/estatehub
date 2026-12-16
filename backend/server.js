@@ -4,35 +4,49 @@ const dotenv = require('dotenv');
 const bcrypt = require('bcryptjs');
 const helmet = require('helmet');
 const mongoSanitize = require('express-mongo-sanitize');
+const mongoose = require('mongoose');
+const { isProduction, frontendOrigins } = require('./config/environment');
 const connectDB = require('./config/db');
 const { getJwtSecret } = require('./config/jwt');
 
-// Load environment variables
-dotenv.config();
+if (!isProduction()) dotenv.config({ path: require('node:path').join(__dirname, '.env') });
 
 const app = express();
+const production = isProduction();
+if (process.env.RENDER === 'true') app.set('trust proxy', 1);
 
 // Middleware
-const configuredFrontendUrls = (process.env.FRONTEND_URL || 'http://localhost:5173,http://127.0.0.1:5173')
-  .split(',')
-  .map((url) => url.trim())
-  .filter(Boolean);
+const configuredFrontendUrls = frontendOrigins();
 
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || configuredFrontendUrls.includes(origin)) {
+    if (!origin || configuredFrontendUrls.has(origin)) {
       return callback(null, true);
     }
-    return callback(new Error('Origin is not allowed by CORS'));
+    return callback(Object.assign(new Error('Origin is not allowed by CORS'), { status: 403 }));
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
-app.use(express.json({ limit: '10mb' }));
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' }
 }));
+app.get('/health', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    if (mongoose.connection.readyState !== 1) return res.status(503).json({ ok: false });
+    await mongoose.connection.db.command({ ping: 1 }, { timeoutMS: 2000 });
+    res.json({ ok: true });
+  } catch {
+    res.status(503).json({ ok: false });
+  }
+});
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
+app.use(express.json({ limit: '10mb' }));
 app.use(mongoSanitize({
   replaceWith: '_',
   allowDots: false
@@ -45,14 +59,7 @@ const Property = require('./models/Property');
 // Seed demo users and listings only when explicitly enabled outside production.
 const seedInitialData = async () => {
   const enabled = String(process.env.SEED_DEMO_DATA || '').trim().toLowerCase() === 'true';
-  if (!enabled) {
-    console.log('Demo data seeding is disabled (set SEED_DEMO_DATA=true to enable).');
-    return;
-  }
-  if ((process.env.NODE_ENV || '').toLowerCase() === 'production') {
-    console.warn('Demo data seeding is disabled in production.');
-    return;
-  }
+  if (production || !enabled) return;
 
   const findOrCreateDemoUser = async ({ name, email, phone, password }) => {
     const normalizedEmail = email.toLowerCase();
@@ -192,20 +199,18 @@ app.get('/', (req, res) => {
 
 // Error handling middleware
 app.use((err, req, res, next) => {
-  console.error(err.stack);
-  const status = err.status || (err.message === 'Origin is not allowed by CORS' ? 403 : 500);
-  const message = process.env.NODE_ENV === 'production'
-    ? 'An unexpected server error occurred'
-    : (err.message || 'An unexpected server error occurred');
-  res.status(status).json({ message });
+  const status = err.status || 500;
+  if (status === 403) return res.status(403).json({ message: 'Origin is not allowed by CORS' });
+  if (status === 413) return res.status(413).json({ message: 'Request exceeds the 10 MB limit' });
+  if (status === 400) return res.status(400).json({ message: 'Invalid request body' });
+  console.error('Request failed', err.name);
+  res.status(status).json({ message: 'An unexpected server error occurred' });
 });
 
-const PORT = process.env.PORT || 5000;
-
-const startServer = async () => {
+const startServer = async (port = Number(process.env.PORT || 5000), host = '0.0.0.0') => {
   getJwtSecret();
   await connectDB();
-  await seedInitialData();
+  if (!production) await seedInitialData();
   const migration = await Property.updateMany(
     { purpose: 'Buy/Sale' },
     { $set: { purpose: 'Sale' } }
@@ -214,12 +219,30 @@ const startServer = async () => {
     console.log(`Migrated ${migration.modifiedCount} Buy/Sale properties to Sale`);
   }
 
-  app.listen(PORT, () => {
-    console.log(`🚀 Server running on port ${PORT}`);
+  return new Promise((resolve, reject) => {
+    const server = app.listen(port, host, () => {
+      console.log(`Server running on port ${server.address().port}`);
+      resolve(server);
+    });
+    server.once('error', reject);
   });
 };
 
-startServer().catch((error) => {
-  console.error('Server startup failed:', error.message || error);
-  process.exit(1);
-});
+if (require.main === module) {
+  startServer().then((server) => {
+    const shutdown = () => {
+      server.close(async () => {
+        await mongoose.disconnect();
+      });
+    };
+    process.once('SIGTERM', shutdown);
+    process.once('SIGINT', shutdown);
+  }).catch((error) => {
+    const safeMessage = /^(JWT_SECRET |A valid MONGO_URI |MongoDB connection failed\.)/.test(error.message)
+      ? error.message : 'Check the deployment settings and database permissions.';
+    console.error('Server startup failed.', safeMessage);
+    process.exit(1);
+  });
+}
+
+module.exports = { app, startServer };

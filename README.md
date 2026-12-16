@@ -1,6 +1,6 @@
 # Online Property Listing and Management System (EstateHub)
 
-[Open the live demo](https://kaushal0402.github.io/estatehub/) · [Browse sample rooms](https://kaushal0402.github.io/estatehub/#/properties?propertyType=Room)
+[Deploy the full application](./DEPLOYMENT.md) · [Open the sample demo](https://kaushal0402.github.io/estatehub/) · [Browse sample rooms](https://kaushal0402.github.io/estatehub/#/properties?propertyType=Room)
 
 The GitHub Pages demo includes fictional listings, search, filters and property details. Run the full app locally for registration, login, property management, favorites and inquiries. The demo does not connect to MongoDB or collect account information.
 
@@ -23,7 +23,7 @@ A beginner-friendly academic real estate listing and management application buil
 
 - **Frontend**:
   - React.js (Vite)
-  - React Router DOM (v6)
+- React Router DOM (v7)
   - Axios (with JWT interceptors)
   - Bootstrap 5 & Bootstrap Icons
   - Custom White & Green Modern Real Estate theme
@@ -123,7 +123,7 @@ When enabled outside production, the backend provisions these demo accounts:
 
 ## 🚀 How to Run the Application
 
-### 1. Ensure MongoDB is Running
+### 1. Use Node.js 24 and start MongoDB
 Make sure MongoDB is running on your machine (default port: `27017`):
 ```bash
 mongod
@@ -178,14 +178,15 @@ http://localhost:5173
 
 ### 5. Build and test
 
-Create the frontend production bundle from the `frontend` directory:
+Set `VITE_API_URL` to the public Render HTTPS address ending in `/api` in Vercel or the ignored `frontend/.env.production.local` file. From `frontend`, run:
 
 ```bash
 cd frontend
+npm test
 npm run build
 ```
 
-Run `node --test` from `backend` for the email checks and from `frontend` for the demo listing tests. See [TESTING-REPORT.md](./TESTING-REPORT.md) for earlier manual and API checks.
+In `backend`, run `npm test` for configuration and authentication checks and `npm run test:integration` for the API suite against an isolated local database. The [deployment guide](./DEPLOYMENT.md) covers Atlas verification and the production checklist. [TESTING-REPORT.md](./TESTING-REPORT.md) records an earlier test run.
 
 ### GitHub Pages demo
 
@@ -196,7 +197,7 @@ The [Pages workflow](./.github/workflows/pages.yml) tests and publishes the demo
 - Never place MongoDB credentials or JWT secrets in frontend variables; Vite variables are public in the built client.
 - Change the publicly documented demo passwords before using demo accounts on a shared development database. Demo seeding is opt-in and disabled in production.
 - Public property listings are restricted to approved listings. Private listing and inquiry actions require authentication and ownership/participant checks.
-- Use HTTPS, a managed secret store, a production MongoDB deployment, and updated dependencies before public deployment. Dependency audit findings and compatibility constraints are documented in the final project report.
+- Use HTTPS, managed secrets and a dedicated production database. The earlier project report describes the previous dependency versions. See [DEPLOYMENT.md](./DEPLOYMENT.md) for the current setup.
 
 ---
 

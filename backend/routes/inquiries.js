@@ -70,9 +70,9 @@ router.post('/', protect, async (req, res) => {
     }
     res.status(201).json(savedInquiry);
   } catch (error) {
-    console.error('Error submitting inquiry:', error);
+    console.error('Error submitting inquiry:', error.name);
     if (error.name === 'CastError' || error.name === 'ValidationError') {
-      return res.status(400).json({ message: error.message });
+      return res.status(400).json({ message: 'Please provide valid inquiry details' });
     }
     res.status(500).json({ message: 'Server error submitting inquiry' });
   }
@@ -95,7 +95,7 @@ router.get('/my', protect, async (req, res) => {
       return data;
     }));
   } catch (error) {
-    console.error('Error fetching sent inquiries:', error);
+    console.error('Error fetching sent inquiries:', error.name);
     res.status(500).json({ message: 'Server error retrieving your inquiries' });
   }
 });
@@ -117,7 +117,7 @@ router.get('/received', protect, async (req, res) => {
       return data;
     }));
   } catch (error) {
-    console.error('Error fetching received inquiries:', error);
+    console.error('Error fetching received inquiries:', error.name);
     res.status(500).json({ message: 'Server error retrieving received inquiries' });
   }
 });
@@ -166,9 +166,9 @@ router.post('/:id/replies', protect, async (req, res) => {
     await inquiry.populate('replies.sender', 'name');
     res.json(inquiry);
   } catch (error) {
-    console.error('Error replying to inquiry:', error);
+    console.error('Error replying to inquiry:', error.name);
     if (error.name === 'CastError' || error.name === 'ValidationError') {
-      return res.status(400).json({ message: error.message });
+      return res.status(400).json({ message: 'Please provide valid inquiry details' });
     }
     res.status(500).json({ message: 'Server error replying to inquiry' });
   }
@@ -204,12 +204,12 @@ router.put('/:id', protect, async (req, res) => {
 
     res.json(updatedInquiry);
   } catch (error) {
-    console.error('Error updating inquiry status:', error);
+    console.error('Error updating inquiry status:', error.name);
     if (error.name === 'CastError') {
       return res.status(400).json({ message: 'Invalid inquiry ID' });
     }
     if (error.name === 'ValidationError') {
-      return res.status(400).json({ message: error.message });
+      return res.status(400).json({ message: 'Please provide valid inquiry details' });
     }
     res.status(500).json({ message: 'Server error updating inquiry' });
   }

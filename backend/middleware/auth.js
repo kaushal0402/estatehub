@@ -13,12 +13,20 @@ const protect = async (req, res, next) => {
     return res.status(401).json({ message: 'Not authorized, no token provided' });
   }
 
+  let decoded;
   try {
-    const decoded = verifyToken(token);
+    decoded = verifyToken(token);
     if (!decoded?.id) {
       return res.status(401).json({ message: 'Not authorized, token failed' });
     }
+  } catch (error) {
+    const message = error.name === 'TokenExpiredError'
+      ? 'Session expired, please log in again'
+      : 'Not authorized, token failed';
+    return res.status(401).json({ message });
+  }
 
+  try {
     req.user = await User.findById(decoded.id).select('-password');
     if (!req.user) {
       return res.status(401).json({ message: 'User no longer exists' });
@@ -26,10 +34,8 @@ const protect = async (req, res, next) => {
 
     next();
   } catch (error) {
-    const message = error.name === 'TokenExpiredError'
-      ? 'Session expired, please log in again'
-      : 'Not authorized, token failed';
-    return res.status(401).json({ message });
+    // A temporary database failure must not log out an authenticated client.
+    return res.status(503).json({ message: 'Account lookup temporarily unavailable.' });
   }
 };
 

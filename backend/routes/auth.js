@@ -73,7 +73,7 @@ router.post('/register', authLimiter, async (req, res) => {
       user: publicUser(user)
     });
   } catch (error) {
-    console.error('Registration error:', error);
+    console.error('Registration error:', error.name);
     if (error?.code === 11000) {
       return res.status(409).json({ message: 'User with this email already exists' });
     }
@@ -119,7 +119,7 @@ router.post('/login', authLimiter, async (req, res) => {
       user: publicUser(user)
     });
   } catch (error) {
-    console.error('Login error:', error);
+    console.error('Login error:', error.name);
     res.status(500).json({ message: 'Server error during login' });
   }
 });

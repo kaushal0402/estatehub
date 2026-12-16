@@ -1,12 +1,14 @@
 const mongoose = require('mongoose');
+const { mongoUri } = require('./environment');
 
 const connectDB = async () => {
+  const uri = mongoUri();
   try {
-    const conn = await mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/property_management');
-    console.log(`MongoDB Connected: ${conn.connection.host}`);
-  } catch (error) {
-    console.error(`MongoDB Connection Error: ${error.message}`);
-    process.exit(1);
+    await mongoose.connect(uri, { serverSelectionTimeoutMS: 15000 });
+    await mongoose.connection.db.command({ ping: 1 }, { timeoutMS: 3000 });
+    console.log('MongoDB connected.');
+  } catch {
+    throw new Error('MongoDB connection failed. Check MONGO_URI and database network access.');
   }
 };
 

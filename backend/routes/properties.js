@@ -247,6 +247,7 @@ router.get('/', async (req, res) => {
     const totalPages = Math.ceil(totalCount / limitNumber);
     const currentPage = !totalPages ? 1 : Math.min(pageNumber, totalPages);
     const propertiesQuery = Property.find(query)
+      .slice('images', 1)
       .populate('owner', 'name')
       .sort(sortOptions[sort]);
 
@@ -261,7 +262,7 @@ router.get('/', async (req, res) => {
       limit: limitNumber
     });
   } catch (error) {
-    console.error('Error fetching properties:', error);
+    console.error('Error fetching properties:', error.name);
     if (error.name === 'CastError') {
       return res.status(400).json({ message: 'Invalid property filter' });
     }
@@ -275,6 +276,7 @@ router.get('/', async (req, res) => {
 router.get('/mine', protect, async (req, res) => {
   try {
     const properties = await Property.find({ owner: req.user._id })
+      .slice('images', 1)
       .populate('owner', 'name email phone')
       .sort({ createdAt: -1 });
 
@@ -286,7 +288,7 @@ router.get('/mine', protect, async (req, res) => {
       limit: properties.length || 9
     });
   } catch (error) {
-    console.error("Error fetching user's properties:", error);
+    console.error("Error fetching user's properties:", error.name);
     res.status(500).json({ message: 'Server error retrieving your properties' });
   }
 });
@@ -320,7 +322,7 @@ router.get('/:id', optionalProtect, async (req, res) => {
 
     res.json(formatProperty(property));
   } catch (error) {
-    console.error('Error fetching property details:', error);
+    console.error('Error fetching property details:', error.name);
     if (error.name === 'CastError') {
       return res.status(400).json({ message: 'Invalid property ID' });
     }
@@ -375,9 +377,9 @@ router.post('/', protect, async (req, res) => {
     const savedProperty = await property.save();
     res.status(201).json(formatProperty(savedProperty));
   } catch (error) {
-    console.error('Error creating property:', error);
+    console.error('Error creating property:', error.name);
     if (error.name === 'ValidationError' || error.name === 'CastError') {
-      return res.status(400).json({ message: error.message });
+      return res.status(400).json({ message: 'Please provide valid property details' });
     }
     res.status(500).json({ message: 'Server error creating property' });
   }
@@ -447,9 +449,9 @@ router.put('/:id', protect, async (req, res) => {
     const updated = await property.save();
     res.json(formatProperty(updated));
   } catch (error) {
-    console.error('Error updating property:', error);
+    console.error('Error updating property:', error.name);
     if (error.name === 'ValidationError' || error.name === 'CastError') {
-      return res.status(400).json({ message: error.message });
+      return res.status(400).json({ message: 'Please provide valid property details' });
     }
     res.status(500).json({ message: 'Server error updating property' });
   }
@@ -529,7 +531,7 @@ router.delete('/:id', protect, async (req, res) => {
 
     res.json({ message: 'Property deleted successfully' });
   } catch (error) {
-    console.error('Error deleting property:', error);
+    console.error('Error deleting property:', error.name);
     if (error.status === 404) {
       return res.status(404).json({ message: error.message });
     }
