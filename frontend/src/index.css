@@ -1,0 +1,187 @@
+:root {
+  --primary-green: #198754;
+  --primary-green-hover: #157347;
+  --dark-green: #0f5132;
+  --light-green-bg: #f4fbf7;
+  --accent-green: #25a267;
+  --border-color: #e2e8f0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: #f8faf9;
+  color: #212529;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Custom Green Styling */
+.bg-primary-green {
+  background-color: var(--primary-green) !important;
+  color: #ffffff;
+}
+
+.text-primary-green {
+  color: var(--primary-green) !important;
+}
+
+.btn-primary-green {
+  background-color: var(--primary-green);
+  border-color: var(--primary-green);
+  color: #ffffff;
+  font-weight: 500;
+  transition: all 0.2s ease-in-out;
+}
+
+.btn-primary-green:hover,
+.btn-primary-green:focus {
+  background-color: var(--primary-green-hover);
+  border-color: var(--primary-green-hover);
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(25, 135, 84, 0.25);
+}
+
+.btn-outline-green {
+  border-color: var(--primary-green);
+  color: var(--primary-green);
+  font-weight: 500;
+}
+
+.btn-outline-green:hover,
+.btn-outline-green:focus {
+  background-color: var(--primary-green);
+  border-color: var(--primary-green);
+  color: #ffffff;
+}
+
+/* Navbar */
+.navbar-custom {
+  background-color: #ffffff;
+  border-bottom: 2px solid #e9ecef;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.navbar-custom .nav-link {
+  font-weight: 500;
+  color: #495057;
+  transition: color 0.15s ease;
+}
+
+.navbar-custom .nav-link:hover,
+.navbar-custom .nav-link.active {
+  color: var(--primary-green) !important;
+}
+
+/* Property Card */
+.property-card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.property-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+}
+
+.property-img-wrapper {
+  position: relative;
+  height: 220px;
+  overflow: hidden;
+  background-color: #e9ecef;
+}
+
+.property-img-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.property-card:hover .property-img-wrapper img {
+  transform: scale(1.05);
+}
+
+.badge-purpose {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge-favorite {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.badge-favorite:hover {
+  background: #ffffff;
+  transform: scale(1.1);
+}
+
+/* Dashboard Cards */
+.metric-card {
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  padding: 1.5rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+  transition: transform 0.2s;
+}
+
+.metric-card:hover {
+  transform: translateY(-2px);
+}
+
+.metric-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+/* Footer */
+footer {
+  margin-top: auto;
+  background-color: #1a221e;
+  color: #cfd8d3;
+  border-top: 3px solid var(--primary-green);
+}
+
+footer a {
+  color: #a4b4ab;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+footer a:hover {
+  color: #ffffff;
+}
